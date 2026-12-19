@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arab tili mashq</title>
+  <style>
+    :root { --bg:#eef4f6; --card:#fff; --ink:#172638; --muted:#667684; --pri:#176b86; --ok:#277a48; --bad:#b33e32; --line:#cfdde5; --sel:#e1f1f6; color-scheme:light }
+    @media (prefers-color-scheme:dark) { :root { --bg:#101a24; --card:#182735; --ink:#edf3f7; --muted:#9cabb7; --pri:#66b7d2; --ok:#63c58e; --bad:#ef987f; --line:#304658; --sel:#203e4d; color-scheme:dark } }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif }
+    .wrap { max-width:680px; margin:auto; padding:14px 14px 40px }
+    h1 { margin:6px 0 2px; font-size:21px }
+    .sub { margin:0 0 12px; color:var(--muted); font-size:14px }
+    nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px }
+    button,select { font:inherit }
+    nav button,.btn { border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); padding:9px 12px; cursor:pointer }
+    nav button { flex:none }
+    nav button.on,.btn.p { background:var(--pri); border-color:var(--pri); color:#fff; font-weight:700 }
+    button:focus-visible { outline:3px solid var(--pri); outline-offset:2px }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px }
+    .ar { direction:rtl; font-family:"Noto Naskh Arabic","Traditional Arabic","Geeza Pro",serif }
+    .big { text-align:center; font-size:44px; line-height:1.5 }.mid { text-align:center; font-size:26px; line-height:1.9 }
+    .uz { text-align:center; font-size:20px }.muted { text-align:center; color:var(--muted); font-size:14px }
+    .row { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:14px }
+    .bar { height:6px; margin-bottom:14px; border-radius:4px; background:var(--line); overflow:hidden }.bar i { display:block; height:100%; background:var(--pri) }
+    .opt { display:block; width:100%; margin-top:8px; border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); padding:11px; text-align:center; font-size:18px; cursor:pointer }
+    .opt.ar { font-size:24px }.opt.ok { border-color:var(--ok); background:color-mix(in srgb,var(--ok) 15%,var(--card)) }.opt.no { border-color:var(--bad); background:color-mix(in srgb,var(--bad) 15%,var(--card)) }.opt.sel { border-color:var(--pri); background:var(--sel) }.opt.done { opacity:.35; pointer-events:none }
+    .cols { display:grid; grid-template-columns:1fr 1fr; gap:8px }.cols .opt { margin:0; font-size:16px }.cols .ar { font-size:22px }
+    .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; direction:rtl; min-height:54px }
+    .chip { border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); padding:5px 12px; font-size:24px; cursor:pointer }
+    .answer { min-height:48px; margin:12px 0; border-bottom:2px solid var(--line); padding:6px }
+    .msg { min-height:26px; margin-top:10px; text-align:center; font-weight:700 }.score { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-bottom:10px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--muted); font-size:14px }.score b { color:var(--ink) }
+    select { max-width:100%; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); padding:8px }
+    .result { text-align:center }.result b { display:block; font-size:40px }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Arab tili mashq</h1>
+    <p class="sub">Darslik va o‘qish kitobidagi so‘z va gaplar bo‘yicha mashqlar</p>
+    <nav>
+      <button data-m="cards" class="on">Kartochkalar</button>
+      <button data-m="quiz">Lug‘at testi</button>
+      <button data-m="match">Juftlash</button>
+      <button data-m="build">Gap tuzish</button>
+      <button data-m="translate">Tarjima</button>
+      <button data-m="verb">Fe’l tuslanishi</button>
+      <button data-m="types">Fe’l turlari</button>
+    </nav>
+    <div id="score" class="score"></div>
+    <main id="app"></main>
+  </div>
+  <script>
+    const V=[
+      ["مهنة","kasb","Kasblar"],["صيدلاني","farmatsevt","Kasblar"],["خباز","nonvoy","Kasblar"],["سائق","haydovchi","Kasblar"],["طبيب","shifokor","Kasblar"],["متقاعد","nafaqaxo‘r","Kasblar"],["مناوبة","smena","Kasblar"],["أجرة","ish haqi","Kasblar"],["عطلة","dam olish kuni","Kasblar"],["مريض","bemor","Kasblar"],["عيادة","klinika","Kasblar"],["دواء","dori","Kasblar"],["وصفة","retsept","Kasblar"],["يفحص","tekshiradi","Kasblar"],
+      ["حافلة","avtobus","Transport"],["قطار","poyezd","Transport"],["سفينة","kema","Transport"],["سيارة","mashina","Transport"],["محطة","bekat","Transport"],["سريع","tez","Transport"],["بطيء","sekin","Transport"],["رخيص","arzon","Transport"],["غالي","qimmat","Transport"],["آمن","xavfsiz","Transport"],["خطير","xavfli","Transport"],["قريب","yaqin","Transport"],["بعيد","uzoq","Transport"],["يركب","minadi","Transport"],["ينزل","tushadi","Transport"],
+      ["صف","sinf","O‘qish"],["سنة","yil","O‘qish"],["مادة","fan","O‘qish"],["برنامج","dastur","O‘qish"],["تاريخ","tarix","O‘qish"],["جغرافيا","geografiya","O‘qish"],["فلسفة","falsafa","O‘qish"],["استراحة","tanaffus","O‘qish"],["جامعة","universitet","O‘qish"],["مدرسة","maktab","O‘qish"],["طالب","talaba","O‘qish"],["معلمة","o‘qituvchi (ayol)","O‘qish"],
+      ["غرفة","xona","Uy"],["مطبخ","oshxona","Uy"],["حمام","hammom","Uy"],["شرفة","balkon","Uy"],["حديقة","bog‘","Uy"],["نافورة","favvora","Uy"],["طابق","qavat","Uy"],["شقة","kvartira","Uy"],["منزل","uy","Uy"],["ضيوف","mehmonlar","Uy"],["واسع","keng","Uy"],["كبير","katta","Uy"],["صغير","kichik","Uy"],["نظيف","toza","Uy"],["طاولة","stol","Uy"],["كرسي","stul","Uy"],["سرير","karavot","Uy"],["نافذة","deraza","Uy"],["باب","eshik","Uy"],["تلفاز","televizor","Uy"],
+      ["إفطار","iftorlik","Ovqat"],["سحور","saharlik","Ovqat"],["تمر","xurmo","Ovqat"],["حلويات","shirinliklar","Ovqat"],["مشروبات","ichimliklar","Ovqat"],["شاي","choy","Ovqat"],["قهوة","qahva","Ovqat"],["لحم","go‘sht","Ovqat"],["دجاج","tovuq","Ovqat"],["أرز","guruch","Ovqat"],["ماء","suv","Ovqat"],["يأكل","yeydi","Ovqat"],["يشرب","ichadi","Ovqat"],["يستيقظ","uyg‘onadi","Ovqat"],["فطور","nonushta","Ovqat"],["غداء","tushlik","Ovqat"],["عشاء","kechki ovqat","Ovqat"],["فاكهة","meva","Ovqat"],["حليب","sut","Ovqat"],["خبز","non","Ovqat"],
+      ["عائلة","oila","Oila"],["جد","bobo","Oila"],["جدة","buvi","Oila"],["أب","ota","Oila"],["أم","ona","Oila"],["أخ","aka yoki uka","Oila"],["أخت","opa yoki singil","Oila"],["صديق","do‘st","Oila"],
+      ["الأحد","yakshanba","Hafta"],["الاثنين","dushanba","Hafta"],["الثلاثاء","seshanba","Hafta"],["الأربعاء","chorshanba","Hafta"],["الخميس","payshanba","Hafta"],["الجمعة","juma","Hafta"],["السبت","shanba","Hafta"],["أسبوع","hafta","Hafta"],["يوم","kun","Hafta"],["شهر","oy","Hafta"],
+      ["أبيض","oq","Ranglar"],["أسود","qora","Ranglar"],["أحمر","qizil","Ranglar"],["أزرق","ko‘k","Ranglar"],["أصفر","sariq","Ranglar"],["أخضر","yashil","Ranglar"],["لون","rang","Ranglar"],
+      ["سوق","bozor","Bozor"],["قميص","ko‘ylak","Bozor"],["ثوب","uzun libos","Bozor"],["ريال","riyal","Bozor"],["ثمن","narx","Bozor"],["جديد","yangi","Bozor"],["قديم","eski","Bozor"],["يشتري","sotib oladi","Bozor"],["كتاب","kitob","Bozor"],["قلم","qalam","Bozor"],["دفتر","daftar","Bozor"],["صحيفة","gazeta","Bozor"],
+      ["وجه","yuz","Tana"],["رأس","bosh","Tana"],["عين","ko‘z","Tana"],["أنف","burun","Tana"],["فم","og‘iz","Tana"],["أذن","quloq","Tana"],["يد","qo‘l","Tana"],["رجل","oyoq","Tana"],["شعر","soch","Tana"],["أسنان","tishlar","Tana"],
+      ["يذهب","boradi","Harakat"],["يرجع","qaytadi","Harakat"],["يسكن","yashaydi","Harakat"],["يعمل","ishlaydi","Harakat"],["يدرس","o‘qiydi","Harakat"],["يقرأ","o‘qiydi","Harakat"],["يكتب","yozadi","Harakat"],["يلعب","o‘ynaydi","Harakat"],["ينام","uxlaydi","Harakat"],["يحب","yaxshi ko‘radi","Harakat"],["يغسل","yuvadi","Harakat"],["ينظف","tozalaydi","Harakat"],
+      ["قوي","baquvvat","Sifat"],["طويل","uzun","Sifat"],["قصير","qisqa","Sifat"],["جميل","chiroyli","Sifat"],["هادئ","tinch","Sifat"],["سمين","semiz","Sifat"],["نشيط","faol","Sifat"],["مجتهد","tirishqoq","Sifat"],["ماهر","mohir","Sifat"],["لطيف","muloyim","Sifat"],["سعيد","baxtli","Sifat"],["جيد","yaxshi","Sifat"]
+    ];
+    const S=[
+      ["يعمل عمر في صيدلية في مركز المدينة","Umar shahar markazidagi dorixonada ishlaydi"],
+      ["جارنا أبو سعيد يعمل خبازا في مخبز","Qo‘shnimiz Abu Said nonvoyxonada nonvoy bo‘lib ishlaydi"],
+      ["يبدأ عمله الساعة السابعة صباحا","U ishini ertalab soat yettida boshlaydi"],
+      ["يسكن يزن مع أسرته في شقة","Yazan oilasi bilan kvartirada yashaydi"],
+      ["أنا أدرس في المدرسة مع أصدقائي","Men maktabda do‘stlarim bilan o‘qiyman"],
+      ["بيتنا كبير وواسع وهادئ","Uyimiz katta, keng va tinch"],
+      ["أنا أحب مدرستي كثيرا","Men maktabimni juda yaxshi ko‘raman"],
+      ["الأسرة تذهب إلى السوق لشراء الأشياء","Oila narsalar sotib olish uchun bozorga boradi"],
+      ["الطبيب يفحص المرضى","Shifokor bemorlarni tekshiradi"],
+      ["اشرب الماء عند الاستيقاظ","Uyg‘onganingda suv ich"],
+      ["تتناول العائلة الإفطار مع التمر","Oila iftorlikni xurmo bilan qiladi"],
+      ["أبو أمين يعمل سائق حافلة","Abu Amin avtobus haydovchisi bo‘lib ishlaydi"],
+      ["تذهب فاطمة إلى المكتبة وتقرأ كتابا","Fotima kutubxonaga boradi va kitob o‘qiydi"],
+      ["في الأسبوع سبعة أيام","Haftada yetti kun bor"],
+      ["مريم طالبة في الجامعة في دمشق","Maryam Damashqdagi universitetda talaba"],
+      ["شهر رمضان شهر مبارك عند المسلمين","Ramazon — musulmonlar uchun muborak oy"]
+    ];
+    const $=s=>document.querySelector(s), shuffle=a=>[...a].sort(()=>Math.random()-.5), app=$('#app');
+    let points=0, streak=0, best=Number(localStorage.getItem('arab-best')||0);
+    function score(){
+      $('#score').innerHTML=`<span>Ball: <b>${points}</b></span><span>Ketma-ket: <b>${streak}</b></span><span>Daraja: <b>${Math.floor(points/100)+1}</b></span><span>Rekord: <b>${best}</b></span>`;
+    }
+    function award(ok){ streak=ok?streak+1:0; if(ok)points+=10+Math.min(streak-1,5)*2; if(points>best){best=points;localStorage.setItem('arab-best',best)} score() }
+    function bar(i,n){return `<div class="bar"><i style="width:${i/n*100}%"></i></div>`}
+
+    function cards(category='Hammasi', index=0, flipped=false){
+      const cats=['Hammasi',...new Set(V.map(v=>v[2]))], list=category==='Hammasi'?V:V.filter(v=>v[2]===category), word=list[index%list.length];
+      app.innerHTML=`<div class="card">${bar(index%list.length+1,list.length)}<select id="category">${cats.map(c=>`<option ${c===category?'selected':''}>${c}</option>`).join('')}</select><div id="face" style="min-height:150px;display:flex;align-items:center;justify-content:center;cursor:pointer" tabindex="0">${flipped?`<div class="uz">${word[1]}</div>`:`<div class="ar big">${word[0]}</div>`}</div><p class="muted">${flipped?'Arabchasi uchun kartani bosing':'Ma’nosini ko‘rish uchun kartani bosing'} (${index%list.length+1}/${list.length})</p><div class="row"><button class="btn" id="prev">Oldingi</button><button class="btn" id="shuffle">Aralashtirish</button><button class="btn p" id="next">Keyingi</button></div></div>`;
+      $('#category').onchange=e=>cards(e.target.value);
+      $('#face').onclick=()=>cards(category,index,!flipped);
+      $('#prev').onclick=()=>cards(category,(index-1+list.length)%list.length);
+      $('#next').onclick=()=>cards(category,(index+1)%list.length);
+      $('#shuffle').onclick=()=>cards(category,Math.floor(Math.random()*list.length));
+    }
+
+    function quiz(){
+      const pool=shuffle(V).slice(0,10); let i=0, correct=0;
+      function show(){
+        if(i>=pool.length){ app.innerHTML=`<div class="card result"><b>${correct}/${pool.length}</b>${correct>=8?'Ajoyib natija!':correct>=5?'Yaxshi, yana mashq qiling':'Kartochkalarni takrorlab qayta urining'}<div class="row"><button class="btn p" id="again">Qayta boshlash</button></div></div>`; $('#again').onclick=quiz; return}
+        const q=pool[i], uz=Math.random()<.5, options=shuffle([q,...shuffle(V.filter(x=>x!==q)).slice(0,3)]);
+        app.innerHTML=`<div class="card">${bar(i,pool.length)}<p class="muted">${uz?'O‘zbekchasini toping':'Arabchasini toping'}</p><div class="${uz?'ar big':'uz'}">${uz?q[0]:q[1]}</div>${options.map((o,j)=>`<button class="opt ${uz?'':'ar'}" data-j="${j}">${uz?o[1]:o[0]}</button>`).join('')}<div class="msg" id="msg"></div></div>`;
+        document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+          const ok=options[Number(b.dataset.j)]===q; if(ok)correct++; award(ok);
+          document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(options[Number(x.dataset.j)]===q)x.classList.add('ok')});
+          if(!ok)b.classList.add('no'); $('#msg').style.color=ok?'var(--ok)':'var(--bad)'; $('#msg').textContent=ok?'To‘g‘ri!':'Noto‘g‘ri. Javob: '+(uz?q[1]:q[0]);
+          $('#msg').insertAdjacentHTML('afterend',`<div class="row"><button class="btn p" id="next">${i+1<pool.length?'Keyingi':'Natija'}</button></div>`); $('#next').onclick=()=>{i++;show()}
+        })
+      } show();
+    }
+
+    function translate(){
+      const pool=shuffle(S).slice(0,8); let i=0,correct=0;
+      function show(){
+        if(i>=pool.length){app.innerHTML=`<div class="card result"><b>${correct}/${pool.length}</b>Tarjima mashqi tugadi<div class="row"><button class="btn p" id="again">Qayta boshlash</button></div></div>`;$('#again').onclick=translate;return}
+        const q=pool[i], uz=i%2===0, options=shuffle([q,...shuffle(S.filter(x=>x!==q)).slice(0,2)]);
+        app.innerHTML=`<div class="card">${bar(i,pool.length)}<p class="muted">${uz?'O‘zbekchasini toping':'Arabchasini toping'}</p><div class="${uz?'ar mid':'uz'}">${uz?q[0]:q[1]}</div>${options.map((o,j)=>`<button class="opt ${uz?'':'ar'}" data-j="${j}">${uz?o[1]:o[0]}</button>`).join('')}<div class="msg" id="msg"></div></div>`;
+        document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=options[Number(b.dataset.j)]===q;if(ok)correct++;award(ok);document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(options[Number(x.dataset.j)]===q)x.classList.add('ok')});if(!ok)b.classList.add('no');$('#msg').style.color=ok?'var(--ok)':'var(--bad)';$('#msg').textContent=ok?'To‘g‘ri!':'Noto‘g‘ri. Javob: '+(uz?q[1]:q[0]);$('#msg').insertAdjacentHTML('afterend','<div class="row"><button class="btn p" id="next">Keyingi</button></div>');$('#next').onclick=()=>{i++;show()}})
+      } show();
+    }
+
+    function match(){
+      const pairs=shuffle(V).slice(0,6), arab=shuffle(pairs), uzbek=shuffle(pairs); let a=null,u=null,left=6,errors=0;
+      app.innerHTML=`<div class="card"><p class="muted">Arabcha so‘zni o‘zbekcha ma’nosi bilan juftlang</p><div class="cols"><div id="A">${arab.map((x,i)=>`<button class="opt ar" data-i="${i}">${x[0]}</button>`).join('')}</div><div id="U">${uzbek.map((x,i)=>`<button class="opt" data-i="${i}">${x[1]}</button>`).join('')}</div></div><div class="msg" id="msg"></div><div class="row"><button class="btn" id="again">Yangi to‘plam</button></div></div>`;
+      $('#again').onclick=match;
+      function pick(side,index){const list=[...document.querySelectorAll(`#${side} .opt`)];list.forEach(b=>b.classList.remove('sel'));list[index].classList.add('sel');if(side==='A')a=index;else u=index;if(a===null||u===null)return;if(arab[a]===uzbek[u]){award(true);[...document.querySelectorAll('#A .opt')][a].classList.add('done');[...document.querySelectorAll('#U .opt')][u].classList.add('done');left--;$('#msg').style.color='var(--ok)';$('#msg').textContent=left?'To‘g‘ri!':'Tayyor! '+(errors?'Xatolar: '+errors:'Xatosiz!')}else{errors++;award(false);const x=[...document.querySelectorAll('#A .opt')][a],y=[...document.querySelectorAll('#U .opt')][u];x.classList.add('no');y.classList.add('no');setTimeout(()=>{x.classList.remove('no','sel');y.classList.remove('no','sel')},500)};[...document.querySelectorAll('.cols .opt')].forEach(b=>b.classList.remove('sel'));a=u=null}
+      [...document.querySelectorAll('#A .opt')].forEach(b=>b.onclick=()=>pick('A',Number(b.dataset.i)));
+      [...document.querySelectorAll('#U .opt')].forEach(b=>b.onclick=()=>pick('U',Number(b.dataset.i)));
+    }
+
+    function build(index=Math.floor(Math.random()*S.length)){
+      const s=S[index], pool=shuffle(s[0].split(' ').map((w,j)=>({w,j}))); let ans=[];
+      function draw(){
+        app.innerHTML=`<div class="card"><p class="muted">Gapni arabchada tuzing</p><div class="uz">${s[1]}</div><div class="answer"><div class="chips ar" id="answer">${ans.map(x=>`<button class="chip ar" data-j="${x.j}">${x.w}</button>`).join('')}</div></div><div class="chips ar">${pool.filter(x=>!ans.includes(x)).map(x=>`<button class="chip ar" data-j="${x.j}">${x.w}</button>`).join('')}</div><div class="msg" id="msg"></div><div class="row"><button class="btn" id="clear">Tozalash</button><button class="btn p" id="check">Tekshirish</button><button class="btn" id="next">Keyingi gap</button></div></div>`;
+        document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const x=pool.find(p=>p.j==b.dataset.j);ans=ans.includes(x)?ans.filter(y=>y!==x):[...ans,x];draw()});
+        $('#clear').onclick=()=>{ans=[];draw()};
+        $('#next').onclick=()=>build((index+1)%S.length);
+        $('#check').onclick=()=>{const ok=ans.map(x=>x.w).join(' ')===s[0];award(ok);$('#msg').style.color=ok?'var(--ok)':'var(--bad)';$('#msg').textContent=ok?'To‘g‘ri!':'Hali emas. So‘z tartibini tekshiring.'};
+      } draw();
+    }
+
+    const persons=[['أنا','men'],['أنتَ','sen (erkak)'],['أنتِ','sen (ayol)'],['هو','u (erkak)'],['هي','u (ayol)'],['نحن','biz'],['هم','ular']];
+    const verbs=[['كتب','yozmoq'],['ذهب','bormoq'],['شرب','ichmoq'],['درس','o‘qimoq'],['عمل','ishlamoq'],['سكن','yashamoq'],['لعب','o‘ynamoq'],['رجع','qaytmoq'],['فتح','ochmoq']];
+    function conjugate(root){return ['أ'+root,'ت'+root,'ت'+root+'ين','ي'+root,'ت'+root,'ن'+root,'ي'+root+'ون']}
+    function verb(){
+      app.innerHTML=`<div class="card"><p class="muted">Fe’l o‘zagi va hozirgi zamon tuslanishiga qarang</p><select id="verbSelect">${verbs.map((v,i)=>`<option value="${i}">${v[0]} — ${v[1]}</option>`).join('')}</select><div id="table"></div></div>`;
+      function draw(i){const forms=conjugate(verbs[i][0]);$('#table').innerHTML=persons.map((p,j)=>`<div class="cols" style="margin-top:7px"><div class="opt" style="margin:0">${p[1]}</div><div class="opt ar" style="margin:0"><span>${p[0]}</span> ${forms[j]}</div></div>`).join('')+`<div class="row"><button class="btn p" id="testVerb">Sinash</button></div>`;$('#testVerb').onclick=()=>verbQuiz()}
+      $('#verbSelect').onchange=e=>draw(Number(e.target.value));draw(0);
+    }
+    function verbQuiz(){
+      let i=0,correct=0;
+      function show(){if(i>=10){app.innerHTML=`<div class="card result"><b>${correct}/10</b>Umumiy ball: ${points}<div class="row"><button class="btn p" id="again">Qayta sinash</button></div></div>`;$('#again').onclick=verbQuiz;return}const v=verbs[Math.floor(Math.random()*verbs.length)],p=Math.floor(Math.random()*7),forms=conjugate(v[0]),ok=forms[p],options=shuffle([...new Set([ok,...shuffle(forms).slice(0,3)])]);app.innerHTML=`<div class="card">${bar(i,10)}<p class="muted">To‘g‘ri shaklni tanlang</p><div class="uz">${v[1]} (<span class="ar">${v[0]}</span>)</div><div class="uz"><b>${persons[p][1]}</b> — <span class="ar">${persons[p][0]}</span></div>${options.map(x=>`<button class="opt ar">${x}</button>`).join('')}<div class="msg" id="msg"></div></div>`;document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const good=b.textContent.trim()==ok;if(good)correct++;award(good);document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent.trim()==ok)x.classList.add('ok')});if(!good)b.classList.add('no');$('#msg').textContent=good?'To‘g‘ri!':'Noto‘g‘ri. Javob: '+ok;$('#msg').insertAdjacentHTML('afterend','<div class="row"><button class="btn p" id="next">Keyingi</button></div>');$('#next').onclick=()=>{i++;show()}})}show();
+    }
+
+    const TYPES=[
+      ['سالم','Sahih','Ikkita alohida xususiyat yo‘q'],
+      ['مهموز','Mahmuz','Asl harflardan biri hamza'],
+      ['مضاعف','Muzoaf','Ikki undosh bir xil'],
+      ['مثال','Misol','Bir-asl harf و yoki ي'],
+      ['أجوف','Ajvaf','Ikki-asl harf و yoki ي yoki ا'],
+      ['ناقص','Noqis','Uch-asl harf و yoki ي'],
+      ['لفيف','Lafif','Ikkita illat harfi bor']
+    ];
+    function types(){app.innerHTML=`<div class="card"><div class="row" style="margin-top:0">${TYPES.map((t,i)=>`<button class="btn" data-i="${i}">${t[1]}</button>`).join('')}</div><div id="typeDetail"></div></div>`;document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.i),t=TYPES[i];document.querySelectorAll('[data-i]').forEach(x=>x.classList.remove('p'));b.classList.add('p');$('#typeDetail').innerHTML=`<div class="mid ar" style="font-size:34px">${t[0]} — ${t[1]}</div><p class="muted">${t[2]}</p>`;});typesQuiz()}
+    function typesQuiz(){
+      let i=0,correct=0;
+      function show(){if(i>=10){app.innerHTML=`<div class="card result"><b>${correct}/10</b>Fe’l turlari sinovi tugadi<div class="row"><button class="btn p" id="again">Qayta sinash</button></div></div>`;$('#again').onclick=typesQuiz;return}const q=TYPES[Math.floor(Math.random()*TYPES.length)],options=shuffle([q,...shuffle(TYPES.filter(x=>x!==q)).slice(0,3)]);app.innerHTML=`<div class="card">${bar(i,10)}<p class="muted">Bu fe’l turi qaysi?</p><div class="mid ar">${q[0]} — ${q[1]}</div>${options.map((o,j)=>`<button class="opt" data-j="${j}">${o[1]} (${o[0]})</button>`).join('')}<div class="msg" id="msg"></div></div>`;document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const good=options[Number(b.dataset.j)]===q;if(good)correct++;award(good);document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(options[Number(x.dataset.j)]===q)x.classList.add('ok')});if(!good)b.classList.add('no');$('#msg').textContent=good?'To‘g‘ri!':'Noto‘g‘ri. Javob: '+q[1];$('#msg').insertAdjacentHTML('afterend','<div class="row"><button class="btn p" id="next">Keyingi</button></div>');$('#next').onclick=()=>{i++;show()}})}show();
+    }
+
+    function go(name){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===name));({cards,quiz,match,build,translate,verb,types})[name]?.()}
+    document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.m));
+    score();go('cards');
+  </script>
+</body>
+</html>
